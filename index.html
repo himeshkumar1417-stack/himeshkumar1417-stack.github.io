@@ -153,12 +153,28 @@ function render(now){
   for(const f of fx){if(f.text)text(f.text,X(f.x),Y(f.y)-(1.4-f.l)*60,28);else circle(X(f.x),Y(f.y),U*.45*f.l,f.c)}
   buttons=[];const navy='#1d1b4bdd';
   if(state=='menu'){
-    g.fillStyle='#1d1b4bb0';g.fillRect(0,0,sw,sh);text('RANG',sw/2,sh*.15,58);text('DAUD',sw/2,sh*.15+58,58,'#ffd83d');
-    hero(sw/2,sh*.45,46,skin,0,1.57,Math.abs(Math.sin(now/250))*12);
-    button('◀  '+SKIN[skin]+'  ▶',sh*.55,'#8b5cf6',()=>localStorage.rdSkin=skin=(skin+1)%8);
-    button('MAP ◀  '+(map+1)+' / 20  ▶',sh*.63,'#169e91',()=>{map=(map+1)%unlocked;localStorage.rdMap=map});
-    text(MAPS[map],sw/2,sh*.70,17,'#fff');
-    button('PLAY ▶',sh*.75,'#ff4f8b',start);text('Maps unlocked: '+unlocked+'/20  •  Coins: '+wallet,sw/2,sh*.86,14);return}
+    g.fillStyle='#111638b8';g.fillRect(0,0,sw,sh);
+    const panelW=Math.min(sw-28,390),px=(sw-panelW)/2,py=sh*.075;
+    box(px,py,panelW,sh*.80,'#202957eF',28);box(px+8,py+8,panelW-16,sh*.80-16,'#354477',24);
+    text('RANG',sw/2,py+48,Math.min(52,sw*.13));text('DAUD',sw/2,py+96,Math.min(52,sw*.13),'#ffd83d');
+    text('COLOR TERRITORY • SURVIVAL',sw/2,py+128,11,'#dce6ff');
+    const cy=py+sh*.245;circle(sw/2,cy+8,Math.min(66,sw*.18),'#ffd83d33');
+    hero(sw/2,cy,Math.min(43,sw*.115),skin,0,1.57,Math.abs(Math.sin(now/250))*9);
+    text('CHOOSE YOUR CHARACTER',sw/2,py+sh*.365,12,'#dce6ff');
+    const bw=Math.min(62,(panelW-30)/5),bh=48,by=py+sh*.39;
+    controlButton('◀',px+10,by,bw,bh,'#7653d9',()=>skin=(skin+SKIN.length-1)%SKIN.length);
+    controlButton(SKIN[skin],px+10+bw+6,by,panelW-2*bw-32,bh,'#8b5cf6',()=>skin=(skin+1)%SKIN.length);
+    controlButton('▶',px+panelW-bw-10,by,bw,bh,'#7653d9',()=>skin=(skin+1)%SKIN.length);
+    text('SELECT MAP',sw/2,py+sh*.465,12,'#dce6ff');
+    const my=py+sh*.49;
+    controlButton('◀',px+10,my,bw,48,'#138c83',()=>{map=(map+unlocked-1)%unlocked;localStorage.rdMap=map});
+    controlButton((map+1)+' / 20',px+10+bw+6,my,panelW-2*bw-32,48,'#169e91',()=>{map=(map+1)%unlocked;localStorage.rdMap=map});
+    controlButton('▶',px+panelW-bw-10,my,bw,48,'#138c83',()=>{map=(map+1)%unlocked;localStorage.rdMap=map});
+    text(MAPS[map],sw/2,my+66,18,'#fff');
+    text(map<unlocked?'UNLOCKED':'LOCKED',sw/2,my+88,11,map<unlocked?'#9ff5ce':'#ffb3c2');
+    const playY=py+sh*.635;controlButton('▶  PLAY',px+18,playY,panelW-36,56,'#ff4f8b',start);
+    box(px+18,playY+72,panelW-36,40,'#171f46',18);text('🗺 '+unlocked+'/20 MAPS',sw/2-72,playY+92,12,'#fff');text('🪙 '+wallet,sw/2+72,playY+92,12,'#ffd83d');
+    text('Win to unlock the next map & earn coin loot',sw/2,py+sh*.765,10,'#dce6ff');return}
   box(14,14,sw-28,24,navy);box(17,17,Math.max(18,(sw-34)*Math.min(1,pct(me)/GOAL)),18,COL[0]);text(pct(me).toFixed(1)+'% / '+GOAL+'%',sw/2,26,13);
   box(14,48,96,32,navy);text('🪙 '+wallet,62,65,15);box(14,86,96,32,navy);text('⚔️ '+me.kills,62,103,15);box(14,124,96,32,navy);text('⏱ '+Math.max(0,time|0),62,141,15);
   rank.forEach((r,i)=>{const y=48+i*28;box(sw-128,y,120,24,r.id?'#1d1b4b99':COL[0]);circle(sw-115,y+12,7,COL[r.id]);text(r.name,sw-102,y+12,12,'#fff','left');text(pct(r).toFixed(1),sw-14,y+12,12,'#fff','right')});
@@ -166,14 +182,15 @@ function render(now){
   if(joy){circle(joy.x,joy.y,52,'#1d1b4b33');glossy(joy.x+joy.dx,joy.y+joy.dy,24,'#ff4f8b')}
   if(state=='over'){g.fillStyle='#1d1b4bb8';g.fillRect(0,0,sw,sh);text(win?'JEET GAYE! 🏆':'GAME OVER',sw/2,sh*.25,36);
     text(win?'Shandaar khel!':me.dead?'Aapki line kat gayi':'Time khatam',sw/2,sh*.33,18);text('⚔️ '+me.kills+' cuts',sw/2,sh*.39,20);
-    if(win&&!lootTaken){box(sw/2-145,sh*.43,290,sh*.26,'#fff',20);text('🪙 COIN LOOT',sw/2,sh*.46,22,'#25235a');text('Reward: '+lootReward+' coins',sw/2,sh*.51,18,'#25235a');text('Loot timer: '+Math.ceil(lootTime)+' sec',sw/2,sh*.56,17,'#e05252');button('COLLECT LOOT',sh*.59,'#ffb21c',()=>{wallet+=lootReward;localStorage.rdCoin=wallet;lootTaken=true;lootCollected=true;unlocked=Math.min(20,Math.max(unlocked,map+2));localStorage.rdUnlocked=unlocked;});button('WATCH AD +10s*',sh*.68,'#169e91',()=>{lootTime+=10;});text('*Demo button: actual ad integration needed',sw/2,sh*.77,11,'#fff');
+    if(win&&!lootTaken){box(sw/2-145,sh*.43,290,sh*.26,'#fff',20);text('🪙 COIN LOOT',sw/2,sh*.46,22,'#25235a');text('Reward: '+lootReward+' coins',sw/2,sh*.51,18,'#25235a');text('Loot timer: '+Math.ceil(lootTime)+' sec',sw/2,sh*.56,17,'#e05252');button('COLLECT LOOT',sh*.59,'#ffb21c',()=>{wallet+=lootReward;localStorage.rdCoin=wallet;lootTaken=true;lootCollected=true;unlocked=Math.min(20,Math.max(unlocked,map+2));localStorage.rdUnlocked=unlocked;});button('WATCH AD +10s*',sh*.68,'#169e91',()=>{lootTime=Math.min(60,lootTime+10);});text('*Demo button: actual ad integration needed',sw/2,sh*.77,11,'#fff');
     }else{if(win)text(lootTaken?'Loot collected!':'Loot time expired',sw/2,sh*.49,18);button(win?'NEXT MAP ▶':'PHIR KHELO',sh*.57,'#ff4f8b',()=>{if(win){map=Math.min(unlocked-1,map+1);localStorage.rdMap=map}start()});}
     button('MENU',sh*.76,'#8b5cf6',()=>{reset();state='menu'})}
 }
-function button(s,y,c,fn){const x=sw/2-115;box(x,y+6,230,58,'#0004',22);box(x,y,230,58,c,22);box(x+8,y+5,214,20,'#fff3',10);text(s,sw/2,y+30,22);buttons.push({x,y,fn})}
+function button(s,y,c,fn){const x=sw/2-115,w=230,h=58;box(x,y+6,w,h,'#0004',22);box(x,y,w,h,c,22);box(x+8,y+5,w-16,20,'#fff3',10);text(s,sw/2,y+30,22);buttons.push({x,y,w,h,fn})}
+function controlButton(s,x,y,w,h,c,fn){box(x,y+4,w,h,'#0004',Math.min(16,h/2));box(x,y,w,h,c,Math.min(16,h/2));box(x+4,y+4,w-8,Math.min(14,h*.32),'#ffffff28',8);text(s,x+w/2,y+h/2,Math.min(18,w*.28,h*.42));buttons.push({x,y,w,h,fn})}
 function start(){reset();state='play';ac=ac||new(window.AudioContext||window.webkitAudioContext)()}
 function resize(){const d=Math.min(2,devicePixelRatio||1);sw=innerWidth;sh=innerHeight;cv.width=sw*d;cv.height=sh*d;cv.style.width=sw+'px';cv.style.height=sh+'px';g.setTransform(d,0,0,d,0,0);U=Math.min(sw,480)/30}
-cv.onpointerdown=e=>{const b=buttons.find(b=>e.clientX>=b.x&&e.clientX<=b.x+230&&e.clientY>=b.y&&e.clientY<=b.y+58);if(b)b.fn();else if(state=='play')joy={x:e.clientX,y:e.clientY,dx:0,dy:0}};
+cv.onpointerdown=e=>{const b=buttons.find(b=>e.clientX>=b.x&&e.clientX<=b.x+(b.w||230)&&e.clientY>=b.y&&e.clientY<=b.y+(b.h||58));if(b)b.fn();else if(state=='play')joy={x:e.clientX,y:e.clientY,dx:0,dy:0}};
 onpointermove=e=>{if(!joy)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const l=Math.hypot(dx,dy);if(l>8)R[0].w=Math.atan2(dy,dx);if(l>40){dx*=40/l;dy*=40/l}joy.dx=dx;joy.dy=dy};
 onpointerup=onpointercancel=()=>joy=null;onresize=resize;
 function loop(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;if(!document.hidden){if(state=='play')update(dt);shake-=dt;fx=fx.filter(f=>(f.l-=dt)>0);for(const f of fx)if(!f.text){f.x+=f.vx*dt;f.y+=f.vy*dt}render(now)}requestAnimationFrame(loop)}
