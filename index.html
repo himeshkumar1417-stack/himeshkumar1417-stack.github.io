@@ -5,10 +5,10 @@
 const cv=document.getElementById('c'),g=cv.getContext('2d'),N=90,C=45,AR=43,GOAL=30,TAU=7;
 const COL=['#ff4f8b','#ff9a1f','#2f9bff','#8b5cf6','#17c3a5','#f5c518'],DARK=['#c92b66','#d2720a','#1670c9','#6536cc','#0d927b','#c29604'];
 const NAMES=['You','Mango','Neelu','Jamun','Pudina','Haldi'],SKIN=['Chick','Panda','Frog','Kitty','Dragon','Unicorn','Ninja','Raja'],SC=['#ffd83d','#fff','#6fdc6a','#ffb27d','#ff5a4e','#f3e8ff','#34344f','#ffc21a'];
-let sw,sh,U,owner,trail,R,coins,fx,state='menu',time,skin=+localStorage.rdSkin||0,wallet=+localStorage.rdCoin||0,joy=null,buttons=[],last=0,shake=0,win=false,ac;
+let sw,sh,U,owner,trail,R,coins,fx,state='menu',time,skin=+localStorage.rdSkin||0,wallet=+localStorage.rdCoin||0,joy=null,buttons=[],last=0,shake=0,win=false,ac,lootTime=0,lootReward=250,lootTaken=false,lootCollected=false;
 const MAPS=['Gol Maidan','Chaukor','Heera','Chhatta','Donut','Chaurasta','Sitara','Phool','Dil','Patthar','Char Khambe','Do Kamre','Tikona','Capsule','Lehar','Bada Chhalla','Jaali','Chand','Teer Gufa','Mahayuddh'];
 const THEME=[['#a9d8f5','#effcf7','#2d8fd0','#62c4f5'],['#ffd6c2','#fff8ee','#d9774a','#ffab7d'],['#d9ccff','#f7f3ff','#6d4fc4','#a98cf0'],['#c4edb8','#f7fff0','#4b9a46','#84d177'],['#2b2d5c','#eef0ff','#11133a','#6c72d8']];
-let map=(+localStorage.rdMap||0)%20,mask=new Uint8Array(N*N),total=1,floor;
+let map=(+localStorage.rdMap||0)%20,unlocked=Math.max(1,+localStorage.rdUnlocked||1),mask=new Uint8Array(N*N),total=1,floor;
 function shape(m,x,y){
   const X=(x+.5-C)/43,Y=(y+.5-C)/43,r=Math.hypot(X,Y),a=Math.atan2(Y,X),ax=Math.abs(X),ay=Math.abs(Y),box=Math.max(ax,ay),dot=(p,q,d)=>Math.hypot(X-p,Y-q)<d,four=(p,d)=>dot(p,p,d)||dot(-p,p,d)||dot(p,-p,d)||dot(-p,-p,d);
   switch(m){
@@ -71,7 +71,7 @@ function kill(v,by){
   if(by){by.kills++;if(!by.id){fx.push({x:v.x,y:v.y,text:'CUT!',l:1.2});shake=.3;beep(180,.3)}}
   if(!v.id){shake=.5;beep(90,.6);end(false)}
 }
-function end(w){state='over';win=w;joy=null}
+function end(w){state='over';win=w;joy=null;if(w){lootTime=20;lootReward=250+map*25;lootTaken=false;lootCollected=false;}}
 function capture(r){
   const me=r.id+1,before=r.n,seen=new Uint8Array(N*N),q=[];
   for(let i=0;i<N*N;i++)if(trail[i]==me){trail[i]=0;set(i,me)}
@@ -105,6 +105,7 @@ function step(r,dt){
   for(let k=coins.length;k--;)if(Math.hypot(coins[k].x-r.x,coins[k].y-r.y)<1.5){if(!r.id){localStorage.rdCoin=++wallet;beep(1100)}coins[k]=coin()}
 }
 function update(dt){
+  if(state=='over'&&win&&!lootTaken){lootTime=Math.max(0,lootTime-dt);if(lootTime<=0)lootTaken=true;}
   time-=dt;for(const r of R)if(state=='play')step(r,dt);
   if(state=='play'){if(pct(R[0])>=GOAL)end(true);else if(time<=0)end(R.every(r=>pct(R[0])>=pct(r)))}
 }
@@ -154,16 +155,20 @@ function render(now){
   if(state=='menu'){
     g.fillStyle='#1d1b4bb0';g.fillRect(0,0,sw,sh);text('RANG',sw/2,sh*.15,58);text('DAUD',sw/2,sh*.15+58,58,'#ffd83d');
     hero(sw/2,sh*.45,46,skin,0,1.57,Math.abs(Math.sin(now/250))*12);
-    button(SKIN[skin]+'  ⟳',sh*.58,'#8b5cf6',()=>localStorage.rdSkin=skin=(skin+1)%8);
-    button('PLAY ▶',sh*.69,'#ff4f8b',start);text('Map '+(map+1)+'/20 : '+MAPS[map],sw/2,sh*.81,20,'#fff');text('30% jeeto, agla map kholo!',sw/2,sh*.86,14);return}
+    button('◀  '+SKIN[skin]+'  ▶',sh*.55,'#8b5cf6',()=>localStorage.rdSkin=skin=(skin+1)%8);
+    button('MAP ◀  '+(map+1)+' / 20  ▶',sh*.63,'#169e91',()=>{map=(map+1)%unlocked;localStorage.rdMap=map});
+    text(MAPS[map],sw/2,sh*.70,17,'#fff');
+    button('PLAY ▶',sh*.75,'#ff4f8b',start);text('Maps unlocked: '+unlocked+'/20  •  Coins: '+wallet,sw/2,sh*.86,14);return}
   box(14,14,sw-28,24,navy);box(17,17,Math.max(18,(sw-34)*Math.min(1,pct(me)/GOAL)),18,COL[0]);text(pct(me).toFixed(1)+'% / '+GOAL+'%',sw/2,26,13);
   box(14,48,96,32,navy);text('🪙 '+wallet,62,65,15);box(14,86,96,32,navy);text('⚔️ '+me.kills,62,103,15);box(14,124,96,32,navy);text('⏱ '+Math.max(0,time|0),62,141,15);
   rank.forEach((r,i)=>{const y=48+i*28;box(sw-128,y,120,24,r.id?'#1d1b4b99':COL[0]);circle(sw-115,y+12,7,COL[r.id]);text(r.name,sw-102,y+12,12,'#fff','left');text(pct(r).toFixed(1),sw-14,y+12,12,'#fff','right')});
   if(state=='play'){const m=92/N,oy=sh-112;circle(60,oy+46,62,'#ffffffcc');g.save();g.translate(14,oy);g.scale(m,m);g.fillStyle='#1d1b4b22';g.fill(floor);land.forEach((p,n)=>{g.fillStyle=COL[n];g.fill(p)});g.restore();circle(14+me.x*m,oy+me.y*m,4,'#1d1b4b')}
   if(joy){circle(joy.x,joy.y,52,'#1d1b4b33');glossy(joy.x+joy.dx,joy.y+joy.dy,24,'#ff4f8b')}
-  if(state=='over'){g.fillStyle='#1d1b4bb8';g.fillRect(0,0,sw,sh);text(win?'JEET GAYE! 🏆':'GAME OVER',sw/2,sh*.3,40);
-    text(win?'Shandaar khel!':me.dead?'Aapki line kat gayi':'Time khatam',sw/2,sh*.38,18);text('⚔️ '+me.kills+' cuts',sw/2,sh*.45,22);
-    if(win)button('AGLA MAP ▶',sh*.55,'#ff4f8b',()=>{localStorage.rdMap=map=(map+1)%20;start()});else button('PHIR KHELO',sh*.55,'#ff4f8b',start);button('MENU',sh*.66,'#8b5cf6',()=>{reset();state='menu'})}
+  if(state=='over'){g.fillStyle='#1d1b4bb8';g.fillRect(0,0,sw,sh);text(win?'JEET GAYE! 🏆':'GAME OVER',sw/2,sh*.25,36);
+    text(win?'Shandaar khel!':me.dead?'Aapki line kat gayi':'Time khatam',sw/2,sh*.33,18);text('⚔️ '+me.kills+' cuts',sw/2,sh*.39,20);
+    if(win&&!lootTaken){box(sw/2-145,sh*.43,290,sh*.26,'#fff',20);text('🪙 COIN LOOT',sw/2,sh*.46,22,'#25235a');text('Reward: '+lootReward+' coins',sw/2,sh*.51,18,'#25235a');text('Loot timer: '+Math.ceil(lootTime)+' sec',sw/2,sh*.56,17,'#e05252');button('COLLECT LOOT',sh*.59,'#ffb21c',()=>{wallet+=lootReward;localStorage.rdCoin=wallet;lootTaken=true;lootCollected=true;unlocked=Math.min(20,Math.max(unlocked,map+2));localStorage.rdUnlocked=unlocked;});button('WATCH AD +10s*',sh*.68,'#169e91',()=>{lootTime+=10;});text('*Demo button: actual ad integration needed',sw/2,sh*.77,11,'#fff');
+    }else{if(win)text(lootTaken?'Loot collected!':'Loot time expired',sw/2,sh*.49,18);button(win?'NEXT MAP ▶':'PHIR KHELO',sh*.57,'#ff4f8b',()=>{if(win){map=Math.min(unlocked-1,map+1);localStorage.rdMap=map}start()});}
+    button('MENU',sh*.76,'#8b5cf6',()=>{reset();state='menu'})}
 }
 function button(s,y,c,fn){const x=sw/2-115;box(x,y+6,230,58,'#0004',22);box(x,y,230,58,c,22);box(x+8,y+5,214,20,'#fff3',10);text(s,sw/2,y+30,22);buttons.push({x,y,fn})}
 function start(){reset();state='play';ac=ac||new(window.AudioContext||window.webkitAudioContext)()}
