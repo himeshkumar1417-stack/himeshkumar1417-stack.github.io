@@ -1,98 +1,100 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#087cf0"><title>Rang Daud: Territory Rush</title>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#087bfa"><title>Rang Daud • Island Rush</title>
 <style>
-:root{--blue:#087cf0;--navy:#073b9d;--cyan:#42e4f5;--yellow:#ffdb37;--pink:#ff4e9a;--panel:#eaf8ff}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#50d8ff,#087cf0 48%,#0646b7);color:#fff;overflow:hidden;touch-action:none}
-button{font:900 15px system-ui;letter-spacing:.2px;border:0;border-radius:16px;padding:12px 16px;color:#fff;background:linear-gradient(#ffdf50,#ffad16);box-shadow:0 5px 0 #c87b05,0 8px 16px #003b9a55;text-shadow:0 1px 1px #8b5100;cursor:pointer}
-button:active{transform:translateY(3px);box-shadow:0 2px 0 #c87b05}
-#app{height:100dvh;max-width:520px;margin:auto;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#8af3ff,#24b9fa 50%,#087cf0 100%)}
-.topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:5;gap:8px}
-.pill{background:linear-gradient(180deg,#1456c9,#073b9d);border:2px solid #77dfff;border-radius:20px;padding:8px 12px;box-shadow:0 4px 0 #06317e;display:flex;align-items:center;gap:7px;font-weight:900;font-size:13px}
-#screenMenu{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:74px 20px 26px;background:linear-gradient(180deg,#3dcfff15,#003caa40)}
-.logo{font-size:clamp(34px,10vw,52px);font-weight:1000;line-height:.9;text-align:center;letter-spacing:-2px;text-shadow:0 4px 0 #06419c,0 8px 0 #00347c;color:#fff;margin:0 0 6px}
-.logo span{color:#ffe14a}.tag{font-weight:900;font-size:11px;letter-spacing:3px;margin:8px 0 18px;color:#e8ffff}
-.preview{width:min(88%,330px);height:210px;border-radius:30px;border:4px solid #9af5ff;background:linear-gradient(145deg,#e9fbff,#77e8ff 48%,#26a6f5);box-shadow:0 9px 0 #0755b9,0 18px 30px #0045a455;position:relative;display:grid;place-items:center;margin-bottom:16px;overflow:hidden}
-.preview:before{content:"";position:absolute;width:240px;height:240px;border:20px solid #fff8;border-radius:50%;transform:rotate(-25deg)}
-.avatar{width:70px;height:70px;border-radius:24px 24px 20px 20px;position:relative;background:var(--pink);border:4px solid #fff;box-shadow:0 8px 0 #a82d71;display:flex;justify-content:center;align-items:center;gap:8px;z-index:1;transform:rotate(-4deg)}
-.eye{width:14px;height:17px;border-radius:50%;background:#fff;position:relative}.eye:after{content:"";width:6px;height:8px;border-radius:50%;background:#123c78;position:absolute;top:5px;left:5px}
-.avatar:before,.avatar:after{content:"";position:absolute;top:-12px;width:18px;height:23px;background:inherit;border:3px solid #fff;border-radius:12px 12px 3px 3px}.avatar:before{left:2px;transform:rotate(-20deg)}.avatar:after{right:2px;transform:rotate(20deg)}
-.charlabel{position:absolute;bottom:10px;font-weight:1000;color:#064a9e;background:#ffffffb8;border-radius:12px;padding:4px 10px;font-size:12px}
-.selector{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;margin:5px 0}
-.selector button{padding:9px 12px;border-radius:14px;font-size:13px;background:linear-gradient(#9e74ff,#7141e8);box-shadow:0 4px 0 #4a27ad;text-shadow:none}
-.selector .chosen{min-width:115px;text-align:center;font-weight:1000;background:#fff;color:#0752bd;border:2px solid #73e9ff;border-radius:14px;padding:8px 12px}
-.selector.map button{background:linear-gradient(#2be2cf,#05a99e);box-shadow:0 4px 0 #047b77}
-.actions{display:flex;gap:12px;margin-top:18px;width:min(100%,330px)}.actions button{flex:1;font-size:17px;padding:14px 10px;border-radius:18px}.play{background:linear-gradient(#ff69a9,#f22e7a);box-shadow:0 5px 0 #b51d5a;text-shadow:none}.small{font-size:10px;font-weight:800;color:#e4fbff;margin-top:16px;text-align:center}
-#game{position:absolute;inset:0;display:none;background:#c7f8ec}
-canvas{width:100%;height:100%;display:block}
-.hud{position:absolute;top:62px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}.hud .pill{font-size:11px}
-#controls{position:absolute;bottom:20px;left:18px;width:120px;height:120px;border-radius:50%;background:#ffffff45;border:3px solid #ffffff99;display:grid;place-items:center;z-index:2}
-#stick{width:48px;height:48px;border-radius:50%;background:linear-gradient(#fff,#b9efff);box-shadow:0 4px 0 #57a9df;position:absolute;left:34px;top:34px}
-#gameButtons{position:absolute;bottom:28px;right:18px;display:flex;flex-direction:column;gap:9px;z-index:2}#gameButtons button{font-size:12px;padding:10px}
-.overlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:20px;background:#003c9b99;backdrop-filter:blur(5px)}
-.modal{width:100%;max-width:340px;background:linear-gradient(180deg,#eafaff,#b7efff);color:#0751a8;border:4px solid #fff;border-radius:28px;box-shadow:0 8px 0 #0752b5;padding:22px;text-align:center}
-.modal h2{margin:0 0 8px;font-size:29px;color:#087cf0;text-shadow:0 2px #fff;font-weight:1000}.modal p{font-weight:800;margin:8px 0 14px}
-.reward{font-size:42px;font-weight:1000;color:#ef9c00;text-shadow:0 2px #fff;margin:5px}
-.modal .row{display:flex;gap:8px}.modal .row button{flex:1;padding:11px 7px;font-size:12px}
-#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);z-index:10;background:#073b9d;border:2px solid #a5f5ff;border-radius:20px;padding:10px 16px;font-size:13px;font-weight:900;display:none;white-space:nowrap}
-@media(max-height:700px){.preview{height:155px;margin-bottom:9px}.logo{font-size:38px}.tag{margin:4px 0 10px}.actions{margin-top:10px}.small{margin-top:8px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;color:#fff}
+:root{--blue:#087bfa;--deep:#0750c7;--gold:#ffd83d;--pink:#ff4b9a;--mint:#41e4c4}
+#app{height:100dvh;width:min(100vw,500px);margin:auto;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 18%,#64eaff 0,#19b8fa 36%,#087bfa 75%,#0750c7 100%)}
+.bg-orb{position:absolute;border-radius:50%;opacity:.45;filter:blur(1px);background:#a9ffff;animation:float 5s ease-in-out infinite}.o1{width:80px;height:80px;left:8%;top:20%}.o2{width:44px;height:44px;right:10%;top:35%;animation-delay:1s}.o3{width:100px;height:100px;right:-30px;bottom:24%;animation-delay:2s}
+@keyframes float{50%{transform:translateY(-14px) rotate(12deg)}}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:8;gap:6px}.wallet{display:flex;align-items:center;gap:6px;padding:7px 11px;background:linear-gradient(#1768e5,#0646b6);border:2px solid #a7f4ff;border-radius:20px;box-shadow:0 3px 0 #04378e;font-size:12px;font-weight:1000}.wallet b{color:#ffe45b}
+.settings{width:38px;height:38px;border-radius:50%;padding:0;background:linear-gradient(#79dfff,#1687fa);box-shadow:0 3px 0 #0751ad;border:2px solid white;font-size:17px}
+#menu{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;padding:70px 16px 80px;overflow:hidden}
+.brand{font-size:clamp(32px,9vw,44px);font-weight:1000;letter-spacing:-1.8px;line-height:.95;text-align:center;text-shadow:0 4px #0648b3,0 7px #06358b;margin:4px 0 3px}.brand span{color:#ffe44b}.subtitle{font-size:9px;letter-spacing:3px;font-weight:1000;color:#e7ffff;margin:7px 0 12px}
+.level-pill{background:linear-gradient(#154ec0,#073b9e);border:2px solid #9ef5ff;border-radius:20px;padding:5px 14px;font-size:11px;font-weight:1000;box-shadow:0 3px #05317c}
+.stage{width:min(90%,340px);height:clamp(190px,29vh,245px);position:relative;display:grid;place-items:center;margin:9px auto 8px}
+.platform{position:absolute;bottom:18px;width:88%;height:55px;background:linear-gradient(180deg,#fff,#d2faff);border-radius:50%;box-shadow:0 9px 0 #25a7ed,0 13px 0 #0756b8;transform:perspective(180px) rotateX(25deg)}
+.platform:before{content:"";position:absolute;inset:8px 14px;border:2px dashed #7adcfb;border-radius:50%}
+.treasure{position:relative;z-index:2;width:116px;height:91px;filter:drop-shadow(0 10px 3px #0754a855);animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) rotate(-2deg)}}
+.chestbase{position:absolute;bottom:0;left:5px;width:106px;height:62px;background:linear-gradient(135deg,#ffbf39,#e88916);border:4px solid #fff2aa;border-radius:13px 13px 19px 19px;box-shadow:inset 0 -8px #bd650e}
+.chestlid{position:absolute;top:8px;left:1px;width:114px;height:36px;background:linear-gradient(#ffdf67,#ff9f1d);border:4px solid #fff1a5;border-radius:18px 18px 7px 7px;box-shadow:inset 0 -5px #d47b12}
+.chestband{position:absolute;left:48px;top:10px;width:20px;height:70px;background:linear-gradient(#fff18a,#ffc32e);border:3px solid #e99117;border-radius:7px;z-index:4}
+.lock{position:absolute;left:47px;top:38px;width:23px;height:24px;border-radius:6px;background:#ff4d94;border:3px solid white;z-index:5}
+.lock:before{content:"";position:absolute;left:3px;top:-12px;width:11px;height:12px;border:3px solid white;border-bottom:0;border-radius:9px 9px 0 0}
+.spark{position:absolute;color:#fff75a;font-size:25px;font-weight:1000;animation:twinkle 1.3s infinite}.s1{top:10px;left:25px}.s2{top:24px;right:15px;animation-delay:.5s}.s3{bottom:52px;right:25px;animation-delay:.8s}@keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
+.character{position:absolute;bottom:45px;left:calc(50% - 28px);width:56px;height:60px;border:4px solid white;border-radius:21px 21px 17px 17px;background:#ff4b9a;box-shadow:0 6px 0 #bd2b6e;z-index:3;display:flex;justify-content:center;align-items:center;gap:7px;transition:background .2s}
+.character:before,.character:after{content:"";position:absolute;top:-10px;width:15px;height:20px;background:inherit;border:3px solid white;border-radius:9px 9px 2px 2px}.character:before{left:2px;transform:rotate(-15deg)}.character:after{right:2px;transform:rotate(15deg)}
+.eye{width:12px;height:14px;border-radius:50%;background:#fff;position:relative}.eye:after{content:"";position:absolute;width:5px;height:7px;border-radius:50%;background:#164b94;top:4px;left:4px}
+.selection{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,330px);margin:4px 0}
+.arrow{width:40px;height:35px;padding:0;border-radius:12px;background:linear-gradient(#a982ff,#7747e8);box-shadow:0 4px #4e28b2;border:1px solid #d7c3ff;font-size:18px}
+.selectname{min-width:148px;text-align:center;background:linear-gradient(#fff,#e5faff);color:#0755ba;border:2px solid #9af4ff;border-radius:13px;padding:7px 10px;font-size:12px;font-weight:1000;box-shadow:0 3px #0a69c9}
+.maprow .arrow{background:linear-gradient(#48f0d3,#00a99a);box-shadow:0 4px #087a77}
+.mapname{min-width:148px}
+.play{width:min(85%,310px);margin:12px 0 5px;padding:14px;border-radius:18px;background:linear-gradient(#ff77b4,#f52b7c);border:2px solid #ffd6eb;box-shadow:0 5px #ad1857,0 8px 14px #0649a855;font-size:18px;font-weight:1000;text-shadow:0 1px #b5175a}
+.progress{font-size:10px;font-weight:900;color:#efffff;text-shadow:0 1px #0755b5;margin-top:10px}
+.bottomnav{position:absolute;bottom:8px;left:14px;right:14px;display:flex;justify-content:space-around;z-index:6;background:linear-gradient(#1676ed,#0648b6);border:2px solid #a3f2ff;border-radius:22px;padding:6px 4px;box-shadow:0 4px #053482}
+.navitem{width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;font-weight:1000;color:#c9f8ff}.navitem .ico{font-size:20px}.navitem.active{color:#ffe64a;transform:translateY(-3px)}
+#game{display:none;position:absolute;inset:0;z-index:5;background:#b8f5e6}canvas{display:block;width:100%;height:100%}
+.gamehud{position:absolute;top:58px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}.hudpill{padding:7px 11px;border-radius:17px;background:linear-gradient(#1668df,#0644b4);border:2px solid #a4f2ff;box-shadow:0 3px #06317c;font-size:11px;font-weight:1000}
+.joy{position:absolute;bottom:24px;left:18px;width:112px;height:112px;border:3px solid #ffffffaa;border-radius:50%;background:#ffffff45;z-index:3}.knob{position:absolute;left:30px;top:30px;width:46px;height:46px;border-radius:50%;background:linear-gradient(#fff,#a8eaff);border:2px solid #fff;box-shadow:0 4px #49a8df}
+.gamebuttons{position:absolute;right:16px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:3}.gamebuttons button{font-size:11px;padding:10px 13px}
+.btn{border:2px solid #fff;border-radius:13px;background:linear-gradient(#ffdf53,#ffad19);box-shadow:0 4px #bd7300;color:#fff;font-weight:1000;text-shadow:0 1px #975600}
+.modalwrap{display:none;position:absolute;inset:0;z-index:12;align-items:center;justify-content:center;padding:18px;background:#043a9d9c;backdrop-filter:blur(4px)}
+.modal{width:min(100%,340px);border:4px solid white;border-radius:26px;background:linear-gradient(#f1fdff,#bdefff);box-shadow:0 8px #0750b8;padding:22px;text-align:center;color:#0752b6}
+.modal h2{font-size:27px;margin:0 0 7px;font-weight:1000;color:#087bfa;text-shadow:0 2px #fff}.modal p{font-size:13px;font-weight:900}.reward{font-size:40px;color:#ee9c00;font-weight:1000;text-shadow:0 2px #fff}.modalbuttons{display:flex;gap:8px}.modalbuttons button{flex:1;font-size:12px;padding:10px 5px}.pinkbtn{background:linear-gradient(#ff7bb5,#f52e7d);box-shadow:0 4px #b31a5b}.greenbtn{background:linear-gradient(#4beed4,#00a998);box-shadow:0 4px #087a77}
 </style></head><body><div id="app">
-<div class="topbar"><div class="pill">🪙 <span id="coinText">0</span></div><div class="pill">💎 <span id="gemText">0</span></div><div class="pill">⚙️ <span>SETTINGS</span></div></div>
-<div id="screenMenu">
-<h1 class="logo">RANG <span>DAUD</span></h1><div class="tag">TERRITORY RUSH</div>
-<div class="preview"><div id="avatar" class="avatar"><i class="eye"></i><i class="eye"></i></div><div class="charlabel" id="charTitle">KITTY</div></div>
-<div class="selector"><button id="prevChar">◀</button><div class="chosen" id="charName">🐱 Kitty</div><button id="nextChar">▶</button></div>
-<div class="selector map"><button id="prevMap">◀</button><div class="chosen" id="mapName">MAP 1 / 20</div><button id="nextMap">▶</button></div>
-<div class="actions"><button class="play" id="playBtn">▶ PLAY</button></div>
-<div class="small" id="progressText">MAPS UNLOCKED: 1/20 · COINS: 0</div>
+<div class="bg-orb o1"></div><div class="bg-orb o2"></div><div class="bg-orb o3"></div>
+<div class="top"><div class="wallet">🪙 <b id="coins">0</b></div><div class="wallet">💎 <b id="gems">0</b></div><button class="settings" id="settings">⚙</button></div>
+<div id="menu">
+<div class="brand">RANG <span>DAUD</span></div><div class="subtitle">ISLAND RUSH • COLOR YOUR WORLD</div>
+<div class="level-pill" id="levelPill">🏝️ LEVEL 01</div>
+<div class="stage"><div class="platform"></div><div class="treasure"><div class="chestlid"></div><div class="chestbase"></div><div class="chestband"></div><div class="lock"></div></div><div class="character" id="avatar"><i class="eye"></i><i class="eye"></i></div><div class="spark s1">✦</div><div class="spark s2">✧</div><div class="spark s3">✦</div></div>
+<div class="selection"><button class="arrow" id="charPrev">◀</button><div class="selectname" id="charLabel">🐱 KITTY</div><button class="arrow" id="charNext">▶</button></div>
+<div class="selection maprow"><button class="arrow" id="mapPrev">◀</button><div class="selectname mapname" id="mapLabel">🗺️ MAP 01 / 20</div><button class="arrow" id="mapNext">▶</button></div>
+<button class="play" id="play">▶ PLAY NOW</button><div class="progress" id="progress">MAPS UNLOCKED 1/20 • COINS 0</div>
 </div>
-<div id="game"><canvas id="board"></canvas><div class="hud"><div class="pill">🟦 <span id="percent">0%</span></div><div class="pill">🏁 <span id="levelText">MAP 1</span></div></div>
-<div id="controls"><div id="stick"></div></div><div id="gameButtons"><button id="pauseBtn">Ⅱ PAUSE</button><button id="returnBtn">⌂ MENU</button></div></div>
-<div class="overlay" id="winOverlay"><div class="modal"><h2>🏆 LEVEL CLEAR!</h2><p>You claimed new territory!</p><div class="reward">+<span id="rewardCoins">100</span> 🪙</div><p>LOOT CHEST TIMER <b id="lootTimer">15</b>s</p><div class="row"><button id="lootBtn">🎁 CLAIM LOOT</button><button id="adBtn">▶ WATCH AD<br>+10s DEMO</button></div><p id="lootMessage">Collect your reward before the timer ends.</p><button id="continueBtn" style="width:100%;margin-top:8px">CONTINUE ➜</button></div></div>
-<div class="overlay" id="pauseOverlay"><div class="modal"><h2>PAUSED</h2><p>Take a breather!</p><div class="row"><button id="resumeBtn">▶ RESUME</button><button id="pauseMenuBtn">⌂ MENU</button></div></div></div>
-<div id="toast"></div>
+<div class="bottomnav"><div class="navitem"><span class="ico">🏆</span>RANK</div><div class="navitem"><span class="ico">🎭</span>HEROES</div><div class="navitem active"><span class="ico">🏠</span>HOME</div><div class="navitem"><span class="ico">🎁</span>REWARDS</div><div class="navitem"><span class="ico">🛍️</span>SHOP</div></div>
+<div id="game"><canvas id="canvas"></canvas><div class="gamehud"><div class="hudpill">🎨 TERRITORY <span id="pct">0%</span></div><div class="hudpill" id="mapHud">MAP 01</div></div><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div class="gamebuttons"><button class="btn" id="pause">Ⅱ PAUSE</button><button class="btn" id="back">⌂ MENU</button></div></div>
+<div class="modalwrap" id="win"><div class="modal"><h2>🏆 VICTORY!</h2><p>Territory captured! Chest unlocked</p><div class="reward">+<span id="reward">120</span> 🪙</div><p>LOOT CHEST TIME: <span id="timer">20</span>s</p><div class="modalbuttons"><button class="btn pinkbtn" id="claim">🎁 CLAIM LOOT</button><button class="btn greenbtn" id="ad">▶ WATCH AD<br>+10 SEC</button></div><p id="lootText">Claim your bonus before the timer ends.</p><button class="play" id="continue">CONTINUE ➜</button></div></div>
+<div class="modalwrap" id="pauseModal"><div class="modal"><h2>PAUSED</h2><p>Ready to keep coloring?</p><div class="modalbuttons"><button class="btn greenbtn" id="resume">▶ RESUME</button><button class="btn pinkbtn" id="pauseMenu">⌂ MENU</button></div></div></div>
+<div class="modalwrap" id="settingsModal"><div class="modal"><h2>SETTINGS</h2><p>Rang Daud • Island Rush</p><button class="play" id="closeSettings">OK</button></div></div>
 </div>
 <script>
 (()=>{const $=id=>document.getElementById(id);
-const chars=[["Kitty","🐱","#ff4e9a"],["Bunny","🐰","#a67aff"],["Panda","🐼","#2c8cf4"],["Fox","🦊","#ff9b36"],["Frog","🐸","#20cba4"],["Tiger","🐯","#ffbd2e"],["Robot","🤖","#55d9ef"],["Unicorn","🦄","#e779ff"]];
-const maps=["Gol Maidan","Candy Coast","Neon Lagoon","Jungle Dash","Frost Field","Lava Loop","Sky Garden","Bubble Bay","Crystal Cove","Desert Drift","Moon Arena","Coral Run","Toy Town","Cloud Circuit","Mango Grove","Rainbow Ridge","Pixel Park","Star Valley","Ocean Ring","Royal Rush"];
-let save=JSON.parse(localStorage.getItem("rangdaudPremium")||"{}");let coins=save.coins||0,gems=save.gems||0,unlocked=save.unlocked||1,char=save.char||0,map=save.map||0,claimed=false,loot=15,lootInterval=null;
-function persist(){localStorage.setItem("rangdaudPremium",JSON.stringify({coins,gems,unlocked,char,map}))}
-function updateMenu(){ $("coinText").textContent=coins;$("gemText").textContent=gems;$("charName").textContent=chars[char][0];$("charTitle").textContent=chars[char][0].toUpperCase();$("avatar").style.background=chars[char][2];$("mapName").textContent=`MAP ${map+1} / 20`; $("progressText").textContent=`MAPS UNLOCKED: ${unlocked}/20 · COINS: ${coins}`;persist()}
-function selectChar(d){char=(char+d+chars.length)%chars.length;updateMenu()}
-$("prevChar").onclick=()=>selectChar(-1);$("nextChar").onclick=()=>selectChar(1);
-$("prevMap").onclick=()=>{map=(map+19)%20;if(map>=unlocked){map=unlocked-1;toast("🔒 Win to unlock this map!")}updateMenu()};
-$("nextMap").onclick=()=>{let n=(map+1)%20;if(n<unlocked)map=n;else toast("🔒 Win to unlock the next map!");updateMenu()};
-function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>{$("toast").style.display="none"},1800)}
-const canvas=$("board"),ctx=canvas.getContext("2d");let W=0,H=0,px=0,py=0,dx=0,dy=0,trail=[],owned=[],percent=0,active=false,raf=0,frame=0,loopCount=0;
-function resize(){const r=canvas.getBoundingClientRect();W=canvas.width=Math.floor(r.width*devicePixelRatio);H=canvas.height=Math.floor(r.height*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height;draw()}window.addEventListener("resize",resize);
-function draw(){if(!$("game").style.display||$("game").style.display==="none")return;ctx.clearRect(0,0,W,H);ctx.fillStyle=["#c9f8ed","#bdefff","#e8dcff","#d9f9c8","#d8f4ff"][map%5];ctx.fillRect(0,0,W,H);
- // colorful stylized islands/water patches
- for(let i=0;i<7;i++){let x=(i*97+map*31)%W,y=(i*137+80)%H;ctx.fillStyle=["#4cd9ee","#80edc7","#ffd4a4","#b9b5ff"][i%4];ctx.beginPath();ctx.ellipse(x,y,36+(i%3)*14,22+(i%2)*13,i*.3,0,Math.PI*2);ctx.fill()}
- // Owned zone main starting territory
- ctx.fillStyle="#58b8ff";ctx.strokeStyle="#1884f5";ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(W*.25,H*.3,W*.5,H*.4,30);ctx.fill();ctx.stroke();
- ctx.fillStyle="#e5fbff";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(maps[map],W*.5,H*.25);
- // opponent blobs
- for(let i=0;i<5;i++){let x=25+(i*W/5+frame*.04)%Math.max(40,W-50),y=H*.15+(i*77)%Math.max(80,H*.55);ctx.fillStyle=["#ff9d3d","#ff55a5","#8b72ff","#25c7b8","#ffcb3d"][i];ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x-4,y-2,3,0,6.28);ctx.arc(x+4,y-2,3,0,6.28);ctx.fill()}
- // player trail
- if(trail.length>1){ctx.strokeStyle="#ff4e9a";ctx.lineWidth=8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(trail[0].x,trail[0].y);trail.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke()}
- // player
- ctx.fillStyle=chars[char][2];ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,16,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(px-5,py-3,4,0,6.28);ctx.arc(px+5,py-3,4,0,6.28);ctx.fill();ctx.fillStyle="#123c78";ctx.beginPath();ctx.arc(px-5,py-2,2,0,6.28);ctx.arc(px+5,py-2,2,0,6.28);ctx.fill();
- ctx.fillStyle="#0751a8";ctx.font="bold 12px system-ui";ctx.fillText("YOU",px,py+30);$("percent").textContent=percent+"%";$("levelText").textContent="MAP "+(map+1)}
-function start(){ $("screenMenu").style.display="none";$("game").style.display="block";$("winOverlay").style.display="none";$("pauseOverlay").style.display="none";resize();px=W*.5;py=H*.5;dx=dy=0;trail=[];percent=Math.min(100,Math.max(0,percent));active=true;loopCount=0;frame=0;run()}
-function run(){if(!active)return;frame++;px+=dx*2.4;py+=dy*2.4;px=Math.max(16,Math.min(W-16,px));py=Math.max(16,Math.min(H-16,py));
- let inside=px>W*.25&&px<W*.75&&py>H*.3&&py<H*.7;
- if(!inside){trail.push({x:px,y:py});if(trail.length>300)trail.shift()}else if(trail.length>12){percent=Math.min(100,percent+Math.min(18,Math.floor(trail.length/8)));trail=[];loopCount++;if(percent>=35||loopCount>=2){active=false;percent=Math.min(100,percent);draw();win();return}}
- draw();raf=requestAnimationFrame(run)}
-function win(){coins+=100;unlocked=Math.min(20,Math.max(unlocked,map+2));claimed=false;loot=15;$("rewardCoins").textContent=100;$("lootTimer").textContent=loot;$("lootMessage").textContent="Collect your reward before the timer ends.";updateMenu();$("winOverlay").style.display="flex";clearInterval(lootInterval);lootInterval=setInterval(()=>{if(loot>0){loot--;$("lootTimer").textContent=loot}else{$("lootMessage").textContent="Loot timer ended. Reward secured!";clearInterval(lootInterval)}},1000)}
-$("playBtn").onclick=()=>{percent=0;start()};$("pauseBtn").onclick=()=>{active=false;$("pauseOverlay").style.display="flex"};$("resumeBtn").onclick=()=>{$("pauseOverlay").style.display="none";active=true;run()};$("pauseMenuBtn").onclick=$("returnBtn").onclick=()=>{active=false;cancelAnimationFrame(raf);$("game").style.display="none";$("pauseOverlay").style.display="none";$("winOverlay").style.display="none";$("screenMenu").style.display="flex";updateMenu()};
-$("lootBtn").onclick=()=>{if(claimed){toast("Loot already claimed!");return}claimed=true;coins+=50;$("lootMessage").textContent="🎉 Bonus +50 coins collected!";updateMenu()};
-$("adBtn").onclick=()=>{loot+=10;$("lootTimer").textContent=loot;$("lootMessage").textContent="Demo rewarded ad: +10 seconds added.";toast("Demo ad reward added")};
-$("continueBtn").onclick=()=>{clearInterval(lootInterval);map=Math.min(unlocked-1,map+1);updateMenu();$("winOverlay").style.display="none";$("game").style.display="none";$("screenMenu").style.display="flex"};
-// virtual joystick + keyboard
-let stick=$("stick"),controls=$("controls"),pointer=null;
-controls.addEventListener("pointerdown",e=>{pointer=e.pointerId;controls.setPointerCapture(pointer);moveStick(e)});controls.addEventListener("pointermove",e=>{if(pointer===e.pointerId)moveStick(e)});controls.addEventListener("pointerup",e=>{if(pointer===e.pointerId){pointer=null;dx=dy=0;stick.style.left="34px";stick.style.top="34px"}});controls.addEventListener("pointercancel",()=>{pointer=null;dx=dy=0;stick.style.left="34px";stick.style.top="34px"});
-function moveStick(e){let r=controls.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,x=e.clientX-cx,y=e.clientY-cy,len=Math.hypot(x,y),max=35;if(len>max){x=x/len*max;y=y/len*max}stick.style.left=(34+x)+"px";stick.style.top=(34+y)+"px";dx=x/max;dy=y/max}
-window.addEventListener("keydown",e=>{if(["ArrowUp","w","W"].includes(e.key))dy=-1;if(["ArrowDown","s","S"].includes(e.key))dy=1;if(["ArrowLeft","a","A"].includes(e.key))dx=-1;if(["ArrowRight","d","D"].includes(e.key))dx=1});window.addEventListener("keyup",e=>{if(["ArrowUp","w","W","ArrowDown","s","S"].includes(e.key))dy=0;if(["ArrowLeft","a","A","ArrowRight","d","D"].includes(e.key))dx=0});
-updateMenu();resize();
+const heroes=[["Kitty","🐱","#ff4b9a"],["Bunny","🐰","#a77aff"],["Panda","🐼","#287ff0"],["Fox","🦊","#ff9634"],["Frog","🐸","#20cba4"],["Tiger","🐯","#ffbf31"],["Robot","🤖","#4ed9ef"],["Unicorn","🦄","#df75ff"]];
+const maps=["Sunny Island","Candy Cove","Neon Lagoon","Jungle Dash","Frost Field","Lava Loop","Sky Garden","Bubble Bay","Crystal Cove","Desert Drift","Moon Arena","Coral Run","Toy Town","Cloud Circuit","Mango Grove","Rainbow Ridge","Pixel Park","Star Valley","Ocean Ring","Royal Rush"];
+let sv={};try{sv=JSON.parse(localStorage.getItem("rd_island_save")||"{}")}catch(e){}
+let coins=sv.coins||0,gems=sv.gems||0,unlocked=sv.unlocked||1,hero=sv.hero||0,map=sv.map||0;
+function save(){localStorage.setItem("rd_island_save",JSON.stringify({coins,gems,unlocked,hero,map}))}
+function refresh(){ $("coins").textContent=coins;$("gems").textContent=gems;$("charLabel").textContent=heroes[hero][0].toUpperCase();$("avatar").style.background=heroes[hero][2];$("mapLabel").textContent=`🗺️ MAP ${String(map+1).padStart(2,"0")} / 20`; $("levelPill").textContent=`🏝️ LEVEL ${String(map+1).padStart(2,"0")}`;$("progress").textContent=`MAPS UNLOCKED ${unlocked}/20 • COINS ${coins}`;save()}
+$("charPrev").onclick=()=>{hero=(hero+heroes.length-1)%heroes.length;refresh()};$("charNext").onclick=()=>{hero=(hero+1)%heroes.length;refresh()};
+$("mapPrev").onclick=()=>{map=Math.max(0,map-1);refresh()};$("mapNext").onclick=()=>{if(map+1<unlocked)map++;else{map=Math.min(19,unlocked-1)}refresh()};
+$("settings").onclick=()=>$("settingsModal").style.display="flex";$("closeSettings").onclick=()=>$("settingsModal").style.display="none";
+const cv=$("canvas"),cx=cv.getContext("2d");let cw=0,ch=0,x=0,y=0,vx=0,vy=0,trail=[],active=false,raf=0,progress=0,claimed=false,lootTime=20,timerId;
+function resize(){let r=cv.getBoundingClientRect();cv.width=Math.round(r.width*devicePixelRatio);cv.height=Math.round(r.height*devicePixelRatio);cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);cw=r.width;ch=r.height;if($("game").style.display!=="none")draw()}
+function draw(){cx.clearRect(0,0,cw,ch);let grad=cx.createLinearGradient(0,0,cw,ch);grad.addColorStop(0,"#c5f8e8");grad.addColorStop(1,"#a4f1dc");cx.fillStyle=grad;cx.fillRect(0,0,cw,ch);
+ // island edge with organic coastline and soft water
+ cx.fillStyle="#43c8f5";cx.beginPath();cx.ellipse(cw*.5,ch*.49,cw*.47,ch*.43,0,0,Math.PI*2);cx.fill();cx.fillStyle="#e6fff3";cx.beginPath();cx.ellipse(cw*.5,ch*.49,cw*.435,ch*.395,0,0,Math.PI*2);cx.fill();
+ // terrain motifs and props
+ for(let i=0;i<11;i++){let xx=cw*(.12+((i*37+map*11)%76)/100),yy=ch*(.16+((i*61+map*7)%66)/100);cx.fillStyle=["#8ce8c9","#ffd5a0","#b8b4ff","#79e0f4"][i%4];cx.beginPath();cx.ellipse(xx,yy,13+(i%4)*5,10+(i%3)*5,i*.43,0,Math.PI*2);cx.fill()}
+ // claimed patch and player trail
+ cx.fillStyle="#4bb6ff";cx.strokeStyle="#087cf0";cx.lineWidth=4;cx.beginPath();cx.roundRect(cw*.29,ch*.37,cw*.42,ch*.26,22);cx.fill();cx.stroke();
+ cx.fillStyle="#ffdd58";for(let i=0;i<6;i++){let xx=cw*(.18+(i*13%65)/100),yy=ch*(.18+(i*17%63)/100);cx.beginPath();cx.arc(xx,yy,4,0,Math.PI*2);cx.fill()}
+ // rivals with cute eyes
+ for(let i=0;i<5;i++){let xx=cw*(.2+(i*17%63)/100),yy=ch*(.2+(i*23%58)/100);cx.fillStyle=["#ff9b37","#ff56a2","#9074ff","#22c8b5","#ffc43c"][i];cx.beginPath();cx.arc(xx,yy,11,0,Math.PI*2);cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.arc(xx-3,yy-2,2.5,0,6.28);cx.arc(xx+3,yy-2,2.5,0,6.28);cx.fill()}
+ if(trail.length>1){cx.strokeStyle=heroes[hero][2];cx.lineWidth=6;cx.lineCap="round";cx.beginPath();cx.moveTo(trail[0].x,trail[0].y);trail.slice(1).forEach(p=>cx.lineTo(p.x,p.y));cx.stroke()}
+ // avatar
+ cx.fillStyle=heroes[hero][2];cx.strokeStyle="#fff";cx.lineWidth=3;cx.beginPath();cx.arc(x,y,15,0,Math.PI*2);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.beginPath();cx.arc(x-4,y-3,4,0,6.28);cx.arc(x+4,y-3,4,0,6.28);cx.fill();cx.fillStyle="#174c91";cx.beginPath();cx.arc(x-4,y-2,2,0,6.28);cx.arc(x+4,y-2,2,0,6.28);cx.fill();cx.fillStyle="#0751a8";cx.font="bold 11px system-ui";cx.textAlign="center";cx.fillText("YOU",x,y+27);
+ $("pct").textContent=progress+"%"}
+function start(){ $("menu").style.display="none";document.querySelector(".bottomnav").style.display="none";$("game").style.display="block";$("win").style.display="none";$("pauseModal").style.display="none";resize();x=cw*.5;y=ch*.5;vx=vy=0;trail=[];progress=0;active=true;$("mapHud").textContent=`MAP ${String(map+1).padStart(2,"0")}`;tick()}
+function tick(){if(!active)return;x+=vx*2.2;y+=vy*2.2;x=Math.max(14,Math.min(cw-14,x));y=Math.max(14,Math.min(ch-14,y));let inBase=x>cw*.29&&x<cw*.71&&y>ch*.37&&y<ch*.63;if(!inBase){trail.push({x,y});if(trail.length>230)trail.shift()}else if(trail.length>10){progress=Math.min(100,progress+Math.min(22,Math.floor(trail.length/6)));trail=[];if(progress>=35){active=false;draw();victory();return}}draw();raf=requestAnimationFrame(tick)}
+function victory(){coins+=120;unlocked=Math.min(20,Math.max(unlocked,map+2));claimed=false;lootTime=20;$("reward").textContent="120";$("timer").textContent=lootTime;$("lootText").textContent="Claim your bonus before the timer ends.";refresh();$("win").style.display="flex";clearInterval(timerId);timerId=setInterval(()=>{if(lootTime>0){lootTime--;$("timer").textContent=lootTime}else{$("lootText").textContent="Timer finished. Base coins are saved.";clearInterval(timerId)}},1000)}
+$("play").onclick=start;$("pause").onclick=()=>{active=false;$("pauseModal").style.display="flex"};$("resume").onclick=()=>{$("pauseModal").style.display="none";active=true;tick()};
+function goMenu(){active=false;cancelAnimationFrame(raf);$("game").style.display="none";$("win").style.display="none";$("pauseModal").style.display="none";$("menu").style.display="flex";document.querySelector(".bottomnav").style.display="flex";refresh()}
+$("back").onclick=$("pauseMenu").onclick=goMenu;$("claim").onclick=()=>{if(claimed){$("lootText").textContent="Bonus already collected.";return}claimed=true;coins+=50;$("lootText").textContent="🎉 +50 bonus coins collected!";refresh()};$("ad").onclick=()=>{lootTime+=10;$("timer").textContent=lootTime;$("lootText").textContent="Demo reward: +10 seconds added."};$("continue").onclick=()=>{clearInterval(timerId);map=Math.min(unlocked-1,map+1);refresh();goMenu()};
+let joy=$("joy"),knob=$("knob"),pointer=null;joy.addEventListener("pointerdown",e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);move(e)});joy.addEventListener("pointermove",e=>{if(pointer===e.pointerId)move(e)});function move(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=32;if(len>m){dx=dx/len*m;dy=dy/len*m}knob.style.left=(30+dx)+"px";knob.style.top=(30+dy)+"px";vx=dx/m;vy=dy/m}function reset(){pointer=null;vx=vy=0;knob.style.left="30px";knob.style.top="30px"}joy.addEventListener("pointerup",reset);joy.addEventListener("pointercancel",reset);
+window.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")vx=-1;if(e.key==="ArrowRight"||e.key==="d")vx=1;if(e.key==="ArrowUp"||e.key==="w")vy=-1;if(e.key==="ArrowDown"||e.key==="s")vy=1});window.addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))vx=0;if(["ArrowUp","ArrowDown","w","s"].includes(e.key))vy=0});window.addEventListener("resize",resize);refresh();resize();
 })();
-</script></body></html>
+</script></div></body></html>
